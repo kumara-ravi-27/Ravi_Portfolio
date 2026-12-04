@@ -123,6 +123,18 @@ const AboutMe = () => {
             <li>Hindi</li>
           </ul>
         </section>
+
+        <section className="about-card" id="languages">
+          <div className="card-badge">Communication</div>
+          <h2>Hobbies</h2>
+          <ul className="language-pills">
+            <li>Cooking</li>
+            <li>Playing Cricket</li>
+            <li>GYM</li>
+            <li>Leveling_up</li>
+            
+          </ul>
+        </section>
       </div>
     </main>
   );
