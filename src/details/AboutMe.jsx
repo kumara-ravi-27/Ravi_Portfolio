@@ -125,13 +125,13 @@ const AboutMe = () => {
         </section>
 
         <section className="about-card" id="languages">
-          <div className="card-badge">Communication</div>
-          <h2>Hobbies</h2>
+          <div className="card-badge">Beyond the Code</div>
+          <h2>Interests & Hobbies</h2>
           <ul className="language-pills">
-            <li>Cooking</li>
-            <li>Playing Cricket</li>
-            <li>GYM</li>
-            <li>Leveling_up</li>
+            <li>🍳 Cooking</li>
+            <li>🏏 Cricket</li>
+            <li>🏋️ Strength Training</li>
+            <li>📈 Continuous Learning</li>
             
           </ul>
         </section>
