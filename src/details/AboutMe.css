@@ -1,4 +1,3 @@
-/* Page Wrapper - Seamlessly fills Design.jsx canvas */
 .about-page-container {
   width: 100%;
   flex: 1;
@@ -7,16 +6,15 @@
   gap: 28px;
 }
 
-/* Glassmorphism About Card */
 .about-card {
   position: relative;
-  background: var(--card-bg, rgba(30, 41, 59, 0.75));
+  background: var(--card-bg, rgba(30, 41, 59, 0.78));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: var(--border-width, 1px) solid var(--border-color, rgba(255, 255, 255, 0.15));
+  border: var(--border-width, 1px) solid var(--border-color, rgba(255, 255, 255, 0.14));
   border-radius: var(--border-radius, 16px);
-  padding: var(--card-padding, 32px 40px);
-  box-shadow: var(--card-shadow, 0 8px 32px rgba(0, 0, 0, 0.2));
+  padding: var(--card-padding, 30px 36px);
+  box-shadow: var(--card-shadow, 0 8px 32px rgba(0, 0, 0, 0.25));
 }
 
 .card-badge {
@@ -25,8 +23,8 @@
   color: var(--accent-color, #44bd32);
   padding: 4px 12px;
   border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
   margin-bottom: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -40,8 +38,15 @@
 }
 
 .about-card h1 {
-  font-size: 2.2rem;
+  font-size: 2.3rem;
   color: var(--accent-color, #44bd32);
+}
+
+.summary-text {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-primary, #e2e8f0);
+  margin: 0;
 }
 
 .profile-section {
@@ -76,14 +81,172 @@
   color: var(--text-secondary, #94a3b8);
 }
 
-/* NCC Section Custom Styling */
+/* Dual Experience Grid */
+.about-exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 24px;
+}
+
+/* Education Timeline inside AboutMe */
+.edu-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.edu-timeline::before {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 20px;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    var(--accent-color, #44bd32) 0%,
+    rgba(68, 189, 50, 0.35) 75%,
+    transparent 100%
+  );
+  border-radius: 3px;
+}
+
+.edu-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.edu-timeline-marker {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--card-bg, rgba(30, 41, 59, 0.95));
+  border: 2px solid var(--accent-color, #44bd32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 14px rgba(68, 189, 50, 0.35);
+  margin-top: 14px;
+}
+
+.edu-marker-icon {
+  font-size: 1.15rem;
+}
+
+.edu-card {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  border-left: 4px solid var(--accent-color, #44bd32);
+  border-radius: 14px;
+  padding: 22px 26px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.edu-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-color, #44bd32);
+}
+
+.edu-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.edu-badges-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.edu-badge,
+.edu-grade-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.edu-badge {
+  background: rgba(68, 189, 50, 0.15);
+  color: var(--accent-color, #44bd32);
+}
+
+.edu-grade-badge {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+.edu-degree {
+  font-size: 1.25rem;
+  color: var(--text-primary, #ffffff);
+  margin: 0 0 4px 0;
+  font-weight: 700;
+}
+
+.edu-institution {
+  font-size: 1rem;
+  color: var(--accent-color, #44bd32);
+  margin: 0;
+  font-weight: 600;
+}
+
+.edu-period {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary, #94a3b8);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  padding: 5px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.edu-field {
+  font-size: 0.92rem;
+  color: var(--text-secondary, #94a3b8);
+  margin: 0 0 12px 0;
+}
+
+.edu-field strong {
+  color: var(--text-primary, #ffffff);
+}
+
+.edu-highlights {
+  list-style: disc outside;
+  padding-left: 18px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-primary, #cbd5e1);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+/* NCC Section */
 .ncc-header-block {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
   border-left: 4px solid var(--accent-color, #44bd32);
   border-radius: 8px;
   padding: 14px 18px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .ncc-role-badge {
@@ -91,7 +254,7 @@
   background: rgba(68, 189, 50, 0.2);
   color: var(--accent-color, #44bd32);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   padding: 4px 10px;
   border-radius: 6px;
   margin-bottom: 6px;
@@ -99,11 +262,11 @@
 
 .ncc-unit-info {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   color: var(--text-secondary, #94a3b8);
 }
 
-/* Lists */
+/* Lists & Bottom Grid */
 .highlights-list,
 .awards-list {
   list-style: disc outside;
@@ -114,18 +277,12 @@
   gap: 10px;
   color: var(--text-primary, #cbd5e1);
   font-size: 0.95rem;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
-.highlights-list strong,
-.awards-list strong {
-  color: var(--text-primary, #ffffff);
-}
-
-/* Dual Column for Awards & Languages */
-.about-dual-grid {
+.about-triple-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1.5fr 1fr 1fr;
   gap: 24px;
 }
 
@@ -134,7 +291,7 @@
   padding: 0;
   margin: 0;
   display: flex;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -142,23 +299,38 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
   color: var(--text-primary, #ffffff);
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 20px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
 }
 
-@media (max-width: 768px) {
-  .about-dual-grid {
+@media (max-width: 960px) {
+  .about-triple-grid {
     grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 680px) {
   .about-card {
-    padding: 24px 20px;
+    padding: 22px 18px;
   }
 
   .profile-section {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .edu-timeline::before {
+    left: 16px;
+  }
+
+  .edu-timeline-marker {
+    width: 34px;
+    height: 34px;
+  }
+
+  .edu-timeline-item {
+    gap: 14px;
   }
 }

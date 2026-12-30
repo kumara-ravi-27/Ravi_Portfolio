@@ -1,12 +1,34 @@
 import React, { useState } from 'react';
 import * as XLSX from 'xlsx';
+import './Admin.css';
 
 const Admin = () => {
   const [password, setPassword] = useState('');
-  const [messages, setMessages] = useState([]);
   const [unlocked, setUnlocked] = useState(false);
+  const [activeTab, setActiveTab] = useState('messages'); // 'messages' | 'vault'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Messages state
+  const [messages, setMessages] = useState([]);
+
+  // Vault state
+  const [vaultItems, setVaultItems] = useState([]);
+  const [noteTitle, setNoteTitle] = useState('');
+  const [noteContent, setNoteContent] = useState('');
+  const [vaultStatus, setVaultStatus] = useState('');
+  const [vaultBusy, setVaultBusy] = useState(false);
+
+  const loadVault = async (pwd) => {
+    const res = await fetch('/api/admin/vault', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pwd, action: 'list' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not load vault');
+    setVaultItems(data.items || []);
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -21,11 +43,101 @@ const Admin = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Unauthorized');
       setMessages(data.messages || []);
+      await loadVault(password);
       setUnlocked(true);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSaveNote = async (e) => {
+    e.preventDefault();
+    if (!noteTitle.trim() || !noteContent.trim()) return;
+    setVaultBusy(true);
+    setVaultStatus('');
+    try {
+      const res = await fetch('/api/admin/vault', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password,
+          action: 'add',
+          item_type: 'note',
+          title: noteTitle.trim(),
+          content: noteContent.trim(),
+          mime_type: 'text/plain',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to save note');
+      setVaultItems((prev) => [data.item, ...prev]);
+      setNoteTitle('');
+      setNoteContent('');
+      setVaultStatus('Note saved to Neon Postgres.');
+    } catch (err) {
+      setVaultStatus(`Error: ${err.message}`);
+    } finally {
+      setVaultBusy(false);
+    }
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2.5 * 1024 * 1024) {
+      setVaultStatus('Error: Please keep files under 2.5 MB for Neon storage.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      setVaultBusy(true);
+      setVaultStatus('');
+      try {
+        const res = await fetch('/api/admin/vault', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            password,
+            action: 'add',
+            item_type: 'file',
+            title: file.name,
+            content: reader.result,
+            mime_type: file.type || 'application/octet-stream',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+        setVaultItems((prev) => [data.item, ...prev]);
+        setVaultStatus(`Uploaded "${file.name}" successfully.`);
+      } catch (err) {
+        setVaultStatus(`Error: ${err.message}`);
+      } finally {
+        setVaultBusy(false);
+        e.target.value = '';
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleDeleteVaultItem = async (id) => {
+    setVaultBusy(true);
+    setVaultStatus('');
+    try {
+      const res = await fetch('/api/admin/vault', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, action: 'delete', id }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      setVaultItems((prev) => prev.filter((item) => item.id !== id));
+    } catch (err) {
+      setVaultStatus(`Error: ${err.message}`);
+    } finally {
+      setVaultBusy(false);
     }
   };
 
@@ -70,11 +182,11 @@ const Admin = () => {
 
   if (!unlocked) {
     return (
-      <main className="cv-download-page">
-        <div className="cv-portal-card" style={{ maxWidth: 420 }}>
+      <main className="admin-login-page">
+        <div className="admin-login-card">
           <div className="card-badge">Restricted</div>
-          <h1 className="cv-heading">Admin Login</h1>
-          <form onSubmit={handleLogin} className="contact-form">
+          <h1>Admin Login</h1>
+          <form onSubmit={handleLogin} className="admin-login-form">
             <div className="form-group">
               <label htmlFor="admin-pass">Password</label>
               <input
@@ -86,9 +198,9 @@ const Admin = () => {
                 placeholder="Enter admin password"
               />
             </div>
-            {error && <p style={{ color: '#f87171', margin: 0 }}>{error}</p>}
+            {error && <p className="admin-error">{error}</p>}
             <button type="submit" className="submit-btn" disabled={loading}>
-              {loading ? 'Checking...' : 'Unlock Messages'}
+              {loading ? 'Unlocking...' : 'Unlock Dashboard'}
             </button>
           </form>
         </div>
@@ -97,55 +209,155 @@ const Admin = () => {
   }
 
   return (
-    <main className="about-page-container">
-      <section className="about-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
-          <div>
-            <div className="card-badge">Neon Postgres</div>
-            <h2>Contact Messages ({messages.length})</h2>
-          </div>
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <button onClick={exportCSV} className="btn-portal outline">Export CSV</button>
-            <button onClick={exportExcel} className="btn-portal filled">Export Excel (.xlsx)</button>
-          </div>
-        </div>
+    <main className="admin-page-container">
+      {/* Tabs */}
+      <div className="admin-tabs">
+        <button
+          type="button"
+          className={`admin-tab-btn ${activeTab === 'messages' ? 'active' : ''}`}
+          onClick={() => setActiveTab('messages')}
+        >
+          📬 Messages ({messages.length})
+        </button>
+        <button
+          type="button"
+          className={`admin-tab-btn ${activeTab === 'vault' ? 'active' : ''}`}
+          onClick={() => setActiveTab('vault')}
+        >
+          🗂️ Private Folder ({vaultItems.length})
+        </button>
+      </div>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid var(--border-color)', textAlign: 'left' }}>
-                <th style={{ padding: '10px 8px' }}>Date</th>
-                <th style={{ padding: '10px 8px' }}>Name</th>
-                <th style={{ padding: '10px 8px' }}>Email</th>
-                <th style={{ padding: '10px 8px' }}>Phone</th>
-                <th style={{ padding: '10px 8px' }}>Subject</th>
-                <th style={{ padding: '10px 8px' }}>Message</th>
-              </tr>
-            </thead>
-            <tbody>
-              {messages.map((m) => (
-                <tr key={m.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                  <td style={{ padding: '10px 8px', whiteSpace: 'nowrap' }}>
-                    {new Date(m.created_at).toLocaleString()}
-                  </td>
-                  <td style={{ padding: '10px 8px' }}>{m.name}</td>
-                  <td style={{ padding: '10px 8px' }}>{m.email}</td>
-                  <td style={{ padding: '10px 8px' }}>{m.phone || '—'}</td>
-                  <td style={{ padding: '10px 8px' }}>{m.subject || '—'}</td>
-                  <td style={{ padding: '10px 8px' }}>{m.message}</td>
-                </tr>
-              ))}
-              {!messages.length && (
+      {/* Tab 1: Contact Messages */}
+      {activeTab === 'messages' && (
+        <section className="admin-card">
+          <div className="admin-card-header">
+            <div>
+              <div className="card-badge">Neon Postgres</div>
+              <h2>Contact Messages ({messages.length})</h2>
+            </div>
+            <div className="admin-actions">
+              <button type="button" onClick={exportCSV} className="admin-btn outline">Export CSV</button>
+              <button type="button" onClick={exportExcel} className="admin-btn filled">Export Excel (.xlsx)</button>
+            </div>
+          </div>
+
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
                 <tr>
-                  <td colSpan={6} style={{ padding: 20, textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    No messages yet.
-                  </td>
+                  <th>Date</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Subject</th>
+                  <th>Message</th>
                 </tr>
+              </thead>
+              <tbody>
+                {messages.map((m) => (
+                  <tr key={m.id}>
+                    <td className="nowrap">{new Date(m.created_at).toLocaleString()}</td>
+                    <td>{m.name}</td>
+                    <td>{m.email}</td>
+                    <td>{m.phone || '—'}</td>
+                    <td>{m.subject || '—'}</td>
+                    <td>{m.message}</td>
+                  </tr>
+                ))}
+                {!messages.length && (
+                  <tr>
+                    <td colSpan={6} className="admin-empty">No messages yet.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* Tab 2: Private Folder (Notes + File/Image Upload) */}
+      {activeTab === 'vault' && (
+        <div className="admin-vault-grid">
+          {/* Notepad Form */}
+          <section className="admin-card">
+            <div className="card-badge">Private Notepad</div>
+            <h2>Add Note</h2>
+            <form onSubmit={handleSaveNote} className="admin-vault-form">
+              <input
+                type="text"
+                required
+                placeholder="Note title (e.g. Server IP / Reminder)"
+                value={noteTitle}
+                onChange={(e) => setNoteTitle(e.target.value)}
+              />
+              <textarea
+                rows={5}
+                required
+                placeholder="Write your private note or snippet..."
+                value={noteContent}
+                onChange={(e) => setNoteContent(e.target.value)}
+              />
+              <button type="submit" className="admin-btn filled" disabled={vaultBusy}>
+                {vaultBusy ? 'Saving...' : 'Save Note'}
+              </button>
+            </form>
+
+            <hr className="admin-divider" />
+
+            <div className="card-badge">Images &amp; Files</div>
+            <h2>Upload File (max 2.5 MB)</h2>
+            <label className="admin-upload-box">
+              <input type="file" onChange={handleFileUpload} disabled={vaultBusy} />
+              <span>📎 Click to choose an image or file</span>
+            </label>
+
+            {vaultStatus && <p className="admin-status">{vaultStatus}</p>}
+          </section>
+
+          {/* Saved Items List */}
+          <section className="admin-card">
+            <div className="card-badge">Stored Items</div>
+            <h2>My Vault ({vaultItems.length})</h2>
+            <div className="vault-items-list">
+              {vaultItems.map((item) => (
+                <article key={item.id} className="vault-item-card">
+                  <div className="vault-item-head">
+                    <strong>{item.item_type === 'note' ? '📝' : '📁'} {item.title}</strong>
+                    <button
+                      type="button"
+                      className="vault-del-btn"
+                      onClick={() => handleDeleteVaultItem(item.id)}
+                      disabled={vaultBusy}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                  <span className="vault-date">{new Date(item.created_at).toLocaleString()}</span>
+
+                  {item.item_type === 'note' ? (
+                    <pre className="vault-note-body">{item.content}</pre>
+                  ) : item.mime_type?.startsWith('image/') ? (
+                    <div className="vault-file-preview">
+                      <img src={item.content} alt={item.title} />
+                      <a href={item.content} download={item.title} className="admin-btn outline">
+                        Download Image
+                      </a>
+                    </div>
+                  ) : (
+                    <a href={item.content} download={item.title} className="admin-btn outline">
+                      ⬇️ Download {item.title}
+                    </a>
+                  )}
+                </article>
+              ))}
+              {!vaultItems.length && (
+                <p className="admin-empty">Your private folder is empty. Add a note or upload a file.</p>
               )}
-            </tbody>
-          </table>
+            </div>
+          </section>
         </div>
-      </section>
+      )}
     </main>
   );
 };

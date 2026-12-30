@@ -4,9 +4,9 @@ import './Skills.css';
 const skillCategories = [
   { id: 'all', label: 'All Disciplines' },
   { id: 'cloud', label: 'Cloud & Infrastructure' },
-  { id: 'devops', label: 'DevOps & Automation' },
-  { id: 'data', label: 'Data & Architecture' },
-  { id: 'apps', label: 'App Development' }
+  { id: 'devops', label: 'CI/CD & Automation' },
+  { id: 'obs', label: 'Observability & Security' },
+  { id: 'data', label: 'Databases & Persistence' }
 ];
 
 const technicalCompetencies = [
@@ -16,55 +16,72 @@ const technicalCompetencies = [
     badge: 'Core Infrastructure',
     icon: '☁️',
     desc: 'Production-grade hybrid infrastructure, multi-cluster provisioning, and container runtime orchestration.',
-    skills: ['AWS (EC2, ECR, EKS)', 'OpenShift', 'Kubernetes', 'Nokia Cloud Platform (NCP)', 'Nokia Container Services (NCS)', 'Docker', 'Podman']
+    skills: ['AWS (EC2, ECR, EKS)', 'Red Hat OpenShift (oc)', 'Kubernetes (kubectl, k3s)', 'NCP / NCS', 'Docker', 'Podman']
   },
   {
     category: 'devops',
-    title: 'CI/CD & Infrastructure Automation',
-    badge: 'Automation',
+    title: 'CI/CD, GitOps & Helm Packaging',
+    badge: 'Delivery Pipelines',
     icon: '⚡',
-    desc: 'Declarative GitOps deployments, configuration management, and zero-downtime release pipelines.',
-    skills: ['Ansible', 'Helm 3', 'GitLab CI/CD', 'GitHub Actions', 'Bash Scripting', 'Linux CLI', 'Quay Registry', 'Harbor']
+    desc: 'Declarative GitOps workflows, automated artifact/image promotion, Helm 3 releases, and zero-downtime rollouts.',
+    skills: ['NCD (Git & Repo)', 'Helm 3', 'GitLab CI/CD', 'GitHub Actions', 'Quay Registry', 'Harbor', 'Bash / Linux CLI']
   },
   {
-    category: 'devops',
-    title: 'Monitoring & Telemetry',
+    category: 'obs',
+    title: 'Monitoring, Telemetry & Alerting',
     badge: 'Observability',
     icon: '📊',
-    desc: 'End-to-end cluster monitoring, metric ingestion pipelines, proactive alerting, and log analysis.',
-    skills: ['Prometheus', 'Grafana', 'ELK / EFK Stack', 'SNMPv3 Alarms', 'Metric Exporters', 'Health Probes']
+    desc: 'End-to-end cluster monitoring, metric ingestion pipelines, proactive alerting, and log diagnostics.',
+    skills: ['Prometheus', 'Grafana', 'ELK / EFK Stack', 'SNMPv3 Alarms', 'Liveness / Readiness Probes', 'Log Diagnostics']
+  },
+  {
+    category: 'obs',
+    title: 'Service Mesh, Security & DR',
+    badge: 'Platform Hardening',
+    icon: '🛡️',
+    desc: 'Zero-trust ingress routing, automated TLS certificates, secret management, IAM, and scheduled backup/restore.',
+    skills: ['Istio Service Mesh', 'CITM Ingress', 'cert-manager', 'HashiCorp Vault', 'Keycloak (IAM)', 'CBUR Backup (SFTP)']
   },
   {
     category: 'data',
-    title: 'System Integration & Enterprise Runbooks',
-    badge: 'Telecom & Core',
-    icon: '🔄',
-    desc: 'Carrier-grade platform onboarding, secure remote access, backup pipelines, and service mesh governance.',
-    skills: ['CaaS Onboarding', 'NetAct / Manta Ray', 'CBUR Backup & Recovery', 'Istio Mesh', 'Keycloak (IAM)', 'REST & OpenAPI']
-  },
-  {
-    category: 'data',
-    title: 'Database Systems & Caching',
+    title: 'Cloud-Native Databases & Caching',
     badge: 'Persistence',
     icon: '🗄️',
-    desc: 'High-availability relational clustering, memory caches, automated state backups, and SQL tuning.',
-    skills: ['Cloud Native PG (PostgreSQL)', 'Redis Cluster', 'MariaDB', 'pgAdmin4', 'Query Optimization']
+    desc: 'High-availability relational clustering, in-memory caches, automated state backups, and SQL performance tuning.',
+    skills: ['CloudNativePG (PostgreSQL)', 'Redis Cluster', 'MariaDB', 'pgAdmin4', 'Query Optimization']
+  }
+];
+
+const devopsProjects = [
+  {
+    tag: 'CI/CD & GitOps • Telecom Cloud',
+    title: 'End-to-End CI/CD Pipeline & Platform Operations (NCD + NCOM)',
+    stack: ['NCD Git', 'NCD Repo', 'NCOM', 'Helm 3', 'Kubernetes', 'OpenShift', 'Harbor / Quay', 'CBUR'],
+    highlights: [
+      'Architected and operated declarative GitOps delivery workflows using Nokia Continuous Delivery (NCD Git & NCD Repo) and Nokia Cloud Operations Manager (NCOM) across multi-region clusters (USA, Spain, Germany).',
+      'Automated Helm 3 chart packaging, versioned container image management via Quay and Harbor registries, and controlled production promotion pipelines.',
+      'Integrated CloudNativePG (PostgreSQL), Redis Cluster, MariaDB, Istio Service Mesh, CITM ingress routing, cert-manager TLS automation, HashiCorp Vault secrets, and Keycloak IAM.',
+      'Implemented scheduled CBUR backup and restore pipelines over SFTP with full validation checks and zero-downtime Method of Procedure (MOP) rollback plans.'
+    ]
   },
   {
-    category: 'apps',
-    title: 'Programming & Full-Stack Solutions',
-    badge: 'Development',
-    icon: '💻',
-    desc: 'Modular service scripting, lightweight REST backend APIs, and responsive front-end single page apps.',
-    skills: ['Python', 'FastAPI', 'Flask', 'ReactJS', 'Modern JavaScript (ES6+)', 'HTML5 / CSS3 Grid']
+    tag: 'Container Orchestration • Enterprise',
+    title: 'Multi-Region Microservices Deployment & Observability',
+    stack: ['AWS EKS', 'AWS ECR', 'OpenShift', 'Docker / Podman', 'Prometheus', 'Grafana', 'Bash'],
+    highlights: [
+      'Deployed and maintained containerized enterprise microservices across 15+ staging and production regions (India, UK, USA) on AWS EKS and Red Hat OpenShift.',
+      'Built automated provisioning and deployment shell scripts that cut environment setup time by ~6 hours per release cycle.',
+      'Configured Prometheus metric scraping, Grafana dashboards, and health probes to detect pod restarts, latency spikes, and socket timeouts before SLA impact.',
+      'Tuned backend database queries and indexing workflows, improving execution speeds by ~40% (Infosys Exceptional Delivery Award, 2023).'
+    ]
   }
 ];
 
 const softSkillsList = [
-  { icon: '🌐', title: 'Global Operations', desc: 'Cross-cultural engineering coordination across USA, Germany, and Spain time zones.' },
+  { icon: '🌐', title: 'Global Operations', desc: 'Cross-timezone engineering coordination across USA, Germany, and Spain shifts.' },
   { icon: '🛡️', title: 'Strict MOP Adherence', desc: 'Zero-downtime Method of Procedure (MOP) authoring, peer validation, and controlled execution.' },
-  { icon: '🔍', title: 'Incident Root-Cause Analysis', desc: 'Deep dive diagnostics across container logs, network traces, and socket timeouts.' },
-  { icon: '🤝', title: 'Collaborative Ownership', desc: 'Clear cross-functional alignment between architecture, security, and operations teams.' }
+  { icon: '🔍', title: 'Incident RCA', desc: 'Deep diagnostics across container logs, network policies, ingress traces, and pod crashes.' },
+  { icon: '🤝', title: 'Release Ownership', desc: 'Clear coordination between development, security, platform, and operations teams.' }
 ];
 
 const Skills = () => {
@@ -76,19 +93,19 @@ const Skills = () => {
 
   return (
     <main className="skills-page-container">
-      {/* Hero Header */}
+      {/* Header */}
       <header className="skills-hero">
         <div className="hero-pill">Engineering Matrix</div>
-        <h1 className="skills-title">Technical Expertise</h1>
+        <h1 className="skills-title">DevOps Skills &amp; CI/CD Projects</h1>
         <p className="skills-subtitle">
-          Carrier-grade cloud deployments, Kubernetes orchestration, resilient CI/CD pipelines, and high-availability database architecture.
+          Carrier-grade cloud deployments, Kubernetes &amp; OpenShift orchestration, GitOps CI/CD pipelines, and high-availability platform engineering.
         </p>
 
-        {/* Filter Navigation */}
         <nav className="filter-nav" aria-label="Skill Filter Tabs">
           {skillCategories.map((tab) => (
             <button
               key={tab.id}
+              type="button"
               className={`filter-btn ${activeFilter === tab.id ? 'active' : ''}`}
               onClick={() => setActiveFilter(tab.id)}
             >
@@ -98,7 +115,7 @@ const Skills = () => {
         </nav>
       </header>
 
-      {/* Main Grid: Interactive Modern Cards */}
+      {/* Skills Grid */}
       <section className="skills-showcase-grid">
         {filteredSkills.map((domain, index) => (
           <article className="skill-card-modern" key={index}>
@@ -106,28 +123,52 @@ const Skills = () => {
               <span className="domain-icon">{domain.icon}</span>
               <span className="domain-badge">{domain.badge}</span>
             </div>
-
             <h2 className="domain-title">{domain.title}</h2>
             <p className="domain-desc">{domain.desc}</p>
-
             <div className="tags-cluster">
               {domain.skills.map((skill, sIdx) => (
-                <span key={sIdx} className="modern-tag">
-                  {skill}
-                </span>
+                <span key={sIdx} className="modern-tag">{skill}</span>
               ))}
             </div>
           </article>
         ))}
       </section>
 
-      {/* Operational Competencies / Soft Skills */}
+      {/* DevOps & CI/CD Projects Section (Merged) */}
+      <section className="projects-merged-section" id="devops-projects">
+        <div className="section-head">
+          <span className="hero-pill">Production Delivery</span>
+          <h2>CI/CD &amp; DevOps Projects</h2>
+        </div>
+
+        <div className="projects-grid">
+          {devopsProjects.map((project, idx) => (
+            <article className="project-card" key={idx}>
+              <div className="project-meta">
+                <span className="project-tag">{project.tag}</span>
+              </div>
+              <h3 className="project-heading">{project.title}</h3>
+              <div className="tags-cluster project-stack-row">
+                {project.stack.map((tech, tIdx) => (
+                  <span key={tIdx} className="modern-tag">{tech}</span>
+                ))}
+              </div>
+              <ul className="project-bullet-list">
+                {project.highlights.map((bullet, bIdx) => (
+                  <li key={bIdx} className="project-bullet-item">{bullet}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Operational Strengths */}
       <section className="operational-section">
         <div className="section-head">
           <span className="hero-pill">Production Mindset</span>
-          <h2>Operational & Incident Execution</h2>
+          <h2>Operational &amp; Incident Execution</h2>
         </div>
-
         <div className="operational-grid">
           {softSkillsList.map((item, idx) => (
             <div className="operational-card" key={idx}>

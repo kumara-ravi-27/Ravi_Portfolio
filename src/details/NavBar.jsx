@@ -1,15 +1,45 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import './NavBar.css';
 
-const NavBar = () => {
+const THEME_OPTIONS = [
+  { id: 'midnight', label: 'Midnight Glass' },
+  { id: 'terminal', label: 'Terminal Grid' },
+  { id: 'aurora', label: 'Aurora Slate' },
+  { id: 'light', label: 'Crisp Light' },
+];
+
+const NavBar = ({ theme, setTheme }) => {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  // Switch to semi-transparent only when scrolled down
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 20);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close theme dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   return (
-    <header className="portfolio-navbar">
+    <header className={`portfolio-navbar ${scrolled ? 'is-scrolled' : ''}`}>
       <NavLink to="/" className="nav-brand">
         Thota Ravi Kumar
       </NavLink>
 
-      <nav aria-label="Primary Navigation">
+      <nav className="nav-center" aria-label="Primary Navigation">
         <ul className="nav-menu">
           <li>
             <NavLink to="/" end className="nav-link">
@@ -33,6 +63,38 @@ const NavBar = () => {
           </li>
         </ul>
       </nav>
+
+      {/* Single Compact Theme Button (Top-Right) */}
+      <div className="nav-theme-wrapper" ref={dropdownRef}>
+        <button
+          type="button"
+          className="nav-theme-btn"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-expanded={menuOpen}
+          aria-label="Choose Theme"
+        >
+          🎨 <span>Theme</span>
+        </button>
+
+        {menuOpen && (
+          <div className="nav-theme-dropdown" role="menu">
+            {THEME_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                role="menuitem"
+                className={`nav-theme-option ${theme === opt.id ? 'active' : ''}`}
+                onClick={() => {
+                  setTheme(opt.id);
+                  setMenuOpen(false);
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </header>
   );
 };
