@@ -346,7 +346,7 @@ const Admin = () => {
 
             <hr className="admin-divider" />
 
-            <div className="card-badge">Cloudflare R2 Storage</div>
+            <div className="card-badge">My Storage</div>
             <h2>Upload Image, File or Video</h2>
             <label className="admin-upload-box">
               <input type="file" onChange={handleFileUpload} disabled={vaultBusy} />
