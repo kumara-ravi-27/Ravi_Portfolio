@@ -52,18 +52,38 @@ const Design = ({ children }) => {
             >
               ×
             </button>
-            <span className="why-hire-badge">Quick Pitch</span>
+            <span className="why-hire-badge">Highlights</span>
             <h3>Why Hire Ravi?</h3>
             <ul className="why-hire-list">
-              <li>5+ years in DevOps, Cloud Integration &amp; Telecom platforms (Nokia / Infosys).</li>
-              <li>Hands-on Kubernetes, Red Hat OpenShift, Helm 3, AWS &amp; GitOps CI/CD.</li>
-              <li>Zero-downtime MOP authoring, CBUR backups &amp; DR automation.</li>
-              <li>Proven database tuning (40% faster queries) &amp; cross-timezone SLA support.</li>
-              <li>NCC 'C' Certificate &amp; Senior Under Officer (SUO) leadership.</li>
+              <li>
+                <strong>5+ Years Experience:</strong> DevOps, Cloud Integration, Kubernetes, OpenShift &amp; AWS.
+              </li>
+              <li>
+                <strong>Reliable Deployments:</strong> Zero-downtime CI/CD, GitOps, Helm 3 &amp; air-gapped registries.
+              </li>
+              <li>
+                <strong>Leadership Qualities:</strong> Onboarding new joiners, guiding runbooks &amp; NCC SUO discipline.
+              </li>
+              <li>
+                <strong>Client Communication:</strong> Clear cross-timezone coordination (USA, Spain, Germany).
+              </li>
+              <li>
+                <strong>Multi-Client Exposure:</strong> Delivered for Nokia (telecom) &amp; ICICI Bank (global banking).
+              </li>
             </ul>
-            <Link to="/Cv" className="why-hire-cta" onClick={() => setShowWhyHire(false)}>
-              View CV &amp; MOP →
-            </Link>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '14px' }}>
+              <Link to="/skills" className="why-hire-cta" onClick={() => setShowWhyHire(false)}>
+                Skills &amp; MOPs →
+              </Link>
+              <Link
+                to="/Cv"
+                className="why-hire-cta"
+                style={{ background: 'transparent', border: '1px solid var(--border-color)', color: 'var(--text-primary)' }}
+                onClick={() => setShowWhyHire(false)}
+              >
+                Resume →
+              </Link>
+            </div>
           </div>
         </div>
       )}
@@ -91,7 +111,6 @@ const Design = ({ children }) => {
             <a href="https://www.instagram.com/kumara_ravi_27/" target="_blank" rel="noopener noreferrer">
               Instagram
             </a>
-            
           </div>
         </div>
       </footer>
