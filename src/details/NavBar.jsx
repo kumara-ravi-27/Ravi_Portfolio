@@ -3,10 +3,11 @@ import { NavLink } from 'react-router-dom';
 import './NavBar.css';
 
 const THEME_OPTIONS = [
-  { id: 'midnight', label: 'Midnight Glass' },
-  { id: 'terminal', label: 'Terminal Grid' },
-  { id: 'aurora', label: 'Aurora Slate' },
-  { id: 'light', label: 'Crisp Light' },
+  { id: 'dark', label: '🌙 Dark' },
+  { id: 'light', label: '☀️ Light' },
+  { id: 'snow', label: '❄️ Snow' },
+  { id: 'space', label: '🪐 Space Motion' },
+  { id: 'aurora', label: '🌌 Aurora' },
 ];
 
 const NavBar = ({ theme, setTheme }) => {

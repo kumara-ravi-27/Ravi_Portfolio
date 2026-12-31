@@ -1,4 +1,5 @@
-/* 4 Background Design Structures */
+/* 5 Background Design Themes: Dark, Light, Snow, Space Motion, Aurora */
+.portfolio-canvas[data-theme="dark"],
 .portfolio-canvas[data-theme="midnight"] {
   --bg-gradient-start: #0f172a;
   --bg-gradient-mid: #1e293b;
@@ -13,34 +14,6 @@
   --orb-opacity: 0.3;
 }
 
-.portfolio-canvas[data-theme="terminal"] {
-  --bg-gradient-start: #050a0e;
-  --bg-gradient-mid: #0a141c;
-  --bg-gradient-end: #050a0e;
-  --bg-pattern: radial-gradient(rgba(16, 185, 129, 0.22) 1px, transparent 1px);
-  --card-bg: rgba(10, 20, 28, 0.88);
-  --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
-  --border-color: rgba(16, 185, 129, 0.28);
-  --text-primary: #ecfdf5;
-  --text-secondary: #6ee7b7;
-  --accent-color: #10b981;
-  --orb-opacity: 0.14;
-}
-
-.portfolio-canvas[data-theme="aurora"] {
-  --bg-gradient-start: #111827;
-  --bg-gradient-mid: #1e1b4b;
-  --bg-gradient-end: #0f2e3b;
-  --bg-pattern: none;
-  --card-bg: rgba(24, 24, 48, 0.74);
-  --card-shadow: 0 10px 36px rgba(15, 23, 42, 0.45);
-  --border-color: rgba(129, 140, 248, 0.24);
-  --text-primary: #f8fafc;
-  --text-secondary: #a5b4fc;
-  --accent-color: #38bdf8;
-  --orb-opacity: 0.38;
-}
-
 .portfolio-canvas[data-theme="light"] {
   --bg-gradient-start: #f8fafc;
   --bg-gradient-mid: #e2e8f0;
@@ -53,6 +26,48 @@
   --text-secondary: #475569;
   --accent-color: #15803d;
   --orb-opacity: 0.12;
+}
+
+.portfolio-canvas[data-theme="snow"] {
+  --bg-gradient-start: #0b192c;
+  --bg-gradient-mid: #162f4d;
+  --bg-gradient-end: #1e3a5f;
+  --bg-pattern: none;
+  --card-bg: rgba(15, 30, 54, 0.78);
+  --card-shadow: 0 10px 36px rgba(2, 12, 27, 0.45);
+  --border-color: rgba(186, 230, 253, 0.22);
+  --text-primary: #f0f9ff;
+  --text-secondary: #bae6fd;
+  --accent-color: #38bdf8;
+  --orb-opacity: 0.18;
+}
+
+.portfolio-canvas[data-theme="space"] {
+  --bg-gradient-start: #121738;
+  --bg-gradient-mid: #050816;
+  --bg-gradient-end: #02030a;
+  --bg-pattern: none;
+  --card-bg: rgba(10, 14, 34, 0.78);
+  --card-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+  --border-color: rgba(167, 139, 250, 0.24);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --accent-color: #a78bfa;
+  --orb-opacity: 0.16;
+}
+
+.portfolio-canvas[data-theme="aurora"] {
+  --bg-gradient-start: #030d14;
+  --bg-gradient-mid: #0c1f35;
+  --bg-gradient-end: #071923;
+  --bg-pattern: none;
+  --card-bg: rgba(6, 22, 32, 0.76);
+  --card-shadow: 0 10px 36px rgba(15, 23, 42, 0.45);
+  --border-color: rgba(45, 212, 191, 0.24);
+  --text-primary: #ecfeff;
+  --text-secondary: #99f6e4;
+  --accent-color: #2dd4bf;
+  --orb-opacity: 0.22;
 }
 
 :root {
@@ -86,6 +101,7 @@ html, body {
   flex-direction: column;
   padding-top: 72px;
   padding-bottom: 76px;
+  transition: background 0.4s ease, color 0.3s ease;
 }
 
 /* Background Orbs */
@@ -113,6 +129,147 @@ html, body {
   0% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(70px, 50px) scale(1.12); }
   100% { transform: translate(-50px, 80px) scale(0.92); }
+}
+
+/* Space Motion Theme: Twinkling Stars + Orbiting Planet */
+.space-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 15% 25%, #fff, transparent),
+    radial-gradient(1px 1px at 42% 18%, #e2e8f0, transparent),
+    radial-gradient(2px 2px at 78% 12%, #c4b5fd, transparent),
+    radial-gradient(1.5px 1.5px at 85% 65%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 72%, #93c5fd, transparent),
+    radial-gradient(1.5px 1.5px at 60% 82%, #fff, transparent),
+    radial-gradient(1px 1px at 50% 45%, #fde68a, transparent),
+    radial-gradient(2px 2px at 32% 58%, #fff, transparent);
+  background-size: 320px 320px;
+  animation: twinkleStars 5s ease-in-out infinite alternate;
+}
+
+@keyframes twinkleStars {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+
+.space-planet-system {
+  position: fixed;
+  top: 14%;
+  right: 8%;
+  width: 240px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.65;
+}
+
+.space-planet {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #c4b5fd 0%, #6d28d9 55%, #1e1b4b 100%);
+  box-shadow: 0 0 40px rgba(139, 92, 246, 0.45);
+}
+
+.space-orbit-ring {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border: 1px dashed rgba(196, 181, 253, 0.35);
+  border-radius: 50%;
+  animation: orbitSpin 22s linear infinite;
+}
+
+.space-moon {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  box-shadow: 0 0 12px rgba(226, 232, 240, 0.8);
+}
+
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Snow Theme: Falling Snowflakes */
+.snow-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -30px;
+  color: #e0f2fe;
+  user-select: none;
+  animation: fallSnow linear infinite;
+}
+
+@keyframes fallSnow {
+  0% {
+    transform: translateY(-30px) translateX(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(50vh) translateX(18px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(105vh) translateX(-12px) rotate(360deg);
+  }
+}
+
+/* Aurora Theme: Flowing Northern Lights Waves */
+.aurora-waves {
+  position: absolute;
+  inset: -20%;
+  filter: blur(65px);
+  opacity: 0.45;
+}
+
+.aurora-wave {
+  position: absolute;
+  width: 70%;
+  height: 55%;
+  border-radius: 50%;
+  animation: auroraDrift 16s ease-in-out infinite alternate;
+}
+
+.aurora-wave.wave-1 {
+  top: 5%;
+  left: 10%;
+  background: linear-gradient(120deg, #10b981, #06b6d4);
+}
+
+.aurora-wave.wave-2 {
+  bottom: 10%;
+  right: 5%;
+  background: linear-gradient(120deg, #3b82f6, #8b5cf6);
+  animation-duration: 20s;
+  animation-direction: alternate-reverse;
+}
+
+.aurora-wave.wave-3 {
+  top: 35%;
+  left: 30%;
+  background: linear-gradient(120deg, #2dd4bf, #6366f1);
+  animation-duration: 24s;
+}
+
+@keyframes auroraDrift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(80px, -50px) scale(1.18);
+  }
 }
 
 /* Full-Width Body Wrapper */

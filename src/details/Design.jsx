@@ -5,7 +5,8 @@ import './Design.css';
 
 const Design = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('portfolio-theme') || 'midnight';
+    const saved = localStorage.getItem('portfolio-theme');
+    return saved === 'midnight' || !saved ? 'dark' : saved;
   });
   const [showWhyHire, setShowWhyHire] = useState(false);
 
@@ -23,6 +24,49 @@ const Design = ({ children }) => {
         <div className="moving-shape orb-1" />
         <div className="moving-shape orb-2" />
         <div className="moving-shape orb-3" />
+
+        {/* Space Motion Theme: Twinkling Stars + Orbiting Planet */}
+        {theme === 'space' && (
+          <>
+            <div className="space-stars" />
+            <div className="space-planet-system">
+              <div className="space-planet" />
+              <div className="space-orbit-ring">
+                <div className="space-moon" />
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Snow Theme: Gently Falling Snowflakes */}
+        {theme === 'snow' && (
+          <div className="snow-container">
+            {Array.from({ length: 24 }).map((_, i) => (
+              <span
+                key={i}
+                className="snowflake"
+                style={{
+                  left: `${(i * 4.3) % 100}%`,
+                  animationDuration: `${6 + (i % 7) * 1.4}s`,
+                  animationDelay: `${(i % 6) * -1.5}s`,
+                  fontSize: `${10 + (i % 4) * 5}px`,
+                  opacity: 0.35 + (i % 5) * 0.12,
+                }}
+              >
+                ❄
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Aurora Theme: Flowing Northern Lights Waves */}
+        {theme === 'aurora' && (
+          <div className="aurora-waves">
+            <div className="aurora-wave wave-1" />
+            <div className="aurora-wave wave-2" />
+            <div className="aurora-wave wave-3" />
+          </div>
+        )}
       </div>
 
       {/* Full-Width Main Content */}
