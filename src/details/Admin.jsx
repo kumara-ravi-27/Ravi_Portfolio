@@ -327,7 +327,7 @@ const Admin = () => {
             <h2>Upload Image, File or Video</h2>
             <label className="admin-upload-box">
               <input type="file" onChange={handleFileUpload} disabled={vaultBusy} />
-              <span>📎 Click to choose a file, image, or 50MB+ video</span>
+              <span>📎 Click to choose a file, image, or lessthan 5gb video</span>
             </label>
 
             {vaultStatus && <p className="admin-status">{vaultStatus}</p>}
