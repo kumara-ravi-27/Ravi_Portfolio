@@ -83,43 +83,61 @@ const Admin = () => {
     }
   };
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2.5 * 1024 * 1024) {
-      setVaultStatus('Error: Please keep files under 2.5 MB for Neon storage.');
-      return;
-    }
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      setVaultBusy(true);
-      setVaultStatus('');
-      try {
-        const res = await fetch('/api/admin/vault', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            password,
-            action: 'add',
-            item_type: 'file',
-            title: file.name,
-            content: reader.result,
-            mime_type: file.type || 'application/octet-stream',
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Upload failed');
-        setVaultItems((prev) => [data.item, ...prev]);
-        setVaultStatus(`Uploaded "${file.name}" successfully.`);
-      } catch (err) {
-        setVaultStatus(`Error: ${err.message}`);
-      } finally {
-        setVaultBusy(false);
-        e.target.value = '';
-      }
-    };
-    reader.readAsDataURL(file);
+    setVaultBusy(true);
+    setVaultStatus(`Preparing upload for "${file.name}"...`);
+
+    try {
+      // 1. Ask Vercel for a presigned R2 upload URL
+      const presignRes = await fetch('/api/admin/vault', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password,
+          action: 'presign',
+          fileName: file.name,
+          mime_type: file.type || 'application/octet-stream',
+        }),
+      });
+      const presignData = await presignRes.json();
+      if (!presignRes.ok) throw new Error(presignData.error || 'Could not get upload URL');
+
+      // 2. Upload file DIRECTLY from browser to Cloudflare R2 (bypasses Vercel 4.5MB limit)
+      setVaultStatus(`Uploading "${file.name}" (${(file.size / (1024 * 1024)).toFixed(1)} MB) to R2...`);
+      const uploadRes = await fetch(presignData.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file,
+      });
+      if (!uploadRes.ok) throw new Error(`R2 upload failed (${uploadRes.status})`);
+
+      // 3. Save only the metadata + R2 key in Neon Postgres
+      const saveRes = await fetch('/api/admin/vault', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password,
+          action: 'add',
+          item_type: 'file',
+          title: file.name,
+          content: presignData.key,
+          mime_type: file.type || 'application/octet-stream',
+        }),
+      });
+      const saveData = await saveRes.json();
+      if (!saveRes.ok) throw new Error(saveData.error || 'Failed to save metadata');
+
+      setVaultItems((prev) => [saveData.item, ...prev]);
+      setVaultStatus(`Uploaded "${file.name}" to Cloudflare R2!`);
+    } catch (err) {
+      setVaultStatus(`Error: ${err.message}`);
+    } finally {
+      setVaultBusy(false);
+      e.target.value = '';
+    }
   };
 
   const handleDeleteVaultItem = async (id) => {
@@ -276,10 +294,10 @@ const Admin = () => {
         </section>
       )}
 
-      {/* Tab 2: Private Folder (Notes + File/Image Upload) */}
+      {/* Tab 2: Private Folder (Notes + Cloudflare R2 File/Video Upload) */}
       {activeTab === 'vault' && (
         <div className="admin-vault-grid">
-          {/* Notepad Form */}
+          {/* Notepad & R2 Upload Form */}
           <section className="admin-card">
             <div className="card-badge">Private Notepad</div>
             <h2>Add Note</h2>
@@ -305,11 +323,11 @@ const Admin = () => {
 
             <hr className="admin-divider" />
 
-            <div className="card-badge">Images &amp; Files</div>
-            <h2>Upload File (max 2.5 MB)</h2>
+            <div className="card-badge">Cloudflare R2 Storage</div>
+            <h2>Upload Image, File or Video</h2>
             <label className="admin-upload-box">
               <input type="file" onChange={handleFileUpload} disabled={vaultBusy} />
-              <span>📎 Click to choose an image or file</span>
+              <span>📎 Click to choose a file, image, or 50MB+ video</span>
             </label>
 
             {vaultStatus && <p className="admin-status">{vaultStatus}</p>}
@@ -339,13 +357,24 @@ const Admin = () => {
                     <pre className="vault-note-body">{item.content}</pre>
                   ) : item.mime_type?.startsWith('image/') ? (
                     <div className="vault-file-preview">
-                      <img src={item.content} alt={item.title} />
-                      <a href={item.content} download={item.title} className="admin-btn outline">
+                      <img src={item.view_url || item.content} alt={item.title} />
+                      <a href={item.view_url || item.content} download={item.title} className="admin-btn outline">
                         Download Image
                       </a>
                     </div>
+                  ) : item.mime_type?.startsWith('video/') ? (
+                    <div className="vault-file-preview">
+                      <video
+                        src={item.view_url || item.content}
+                        controls
+                        style={{ maxWidth: '100%', maxHeight: '320px', borderRadius: '8px' }}
+                      />
+                      <a href={item.view_url || item.content} download={item.title} className="admin-btn outline">
+                        Download Video
+                      </a>
+                    </div>
                   ) : (
-                    <a href={item.content} download={item.title} className="admin-btn outline">
+                    <a href={item.view_url || item.content} download={item.title} className="admin-btn outline">
                       ⬇️ Download {item.title}
                     </a>
                   )}
