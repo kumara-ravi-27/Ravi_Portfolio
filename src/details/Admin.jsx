@@ -6,6 +6,7 @@ const Admin = () => {
   const [password, setPassword] = useState('');
   const [unlocked, setUnlocked] = useState(false);
   const [activeTab, setActiveTab] = useState('messages'); // 'messages' | 'vault'
+  const [vaultFilter, setVaultFilter] = useState('notes'); // 'notes' | 'images' | 'videos'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -75,6 +76,7 @@ const Admin = () => {
       setVaultItems((prev) => [data.item, ...prev]);
       setNoteTitle('');
       setNoteContent('');
+      setVaultFilter('notes');
       setVaultStatus('Note saved to Neon Postgres.');
     } catch (err) {
       setVaultStatus(`Error: ${err.message}`);
@@ -131,6 +133,11 @@ const Admin = () => {
       if (!saveRes.ok) throw new Error(saveData.error || 'Failed to save metadata');
 
       setVaultItems((prev) => [saveData.item, ...prev]);
+      if (file.type?.startsWith('image/')) {
+        setVaultFilter('images');
+      } else if (file.type?.startsWith('video/')) {
+        setVaultFilter('videos');
+      }
       setVaultStatus(`Uploaded "${file.name}" to Cloudflare R2!`);
     } catch (err) {
       setVaultStatus(`Error: ${err.message}`);
@@ -198,6 +205,22 @@ const Admin = () => {
     XLSX.writeFile(wb, 'portfolio_messages.xlsx');
   };
 
+  // Split vault items into 3 categories
+  const noteItems = vaultItems.filter((item) => item.item_type === 'note');
+  const imageItems = vaultItems.filter(
+    (item) => item.item_type === 'file' && item.mime_type?.startsWith('image/')
+  );
+  const videoItems = vaultItems.filter(
+    (item) => item.item_type === 'file' && item.mime_type?.startsWith('video/')
+  );
+
+  const displayedVaultItems =
+    vaultFilter === 'notes'
+      ? noteItems
+      : vaultFilter === 'images'
+      ? imageItems
+      : videoItems;
+
   if (!unlocked) {
     return (
       <main className="admin-login-page">
@@ -228,7 +251,7 @@ const Admin = () => {
 
   return (
     <main className="admin-page-container">
-      {/* Tabs */}
+      {/* Main Tabs */}
       <div className="admin-tabs">
         <button
           type="button"
@@ -294,10 +317,10 @@ const Admin = () => {
         </section>
       )}
 
-      {/* Tab 2: Private Folder (Notes + Cloudflare R2 File/Video Upload) */}
+      {/* Tab 2: Private Folder (Notes | Images | Videos) */}
       {activeTab === 'vault' && (
         <div className="admin-vault-grid">
-          {/* Notepad & R2 Upload Form */}
+          {/* Left: Notepad & R2 Upload Form */}
           <section className="admin-card">
             <div className="card-badge">Private Notepad</div>
             <h2>Add Note</h2>
@@ -327,21 +350,48 @@ const Admin = () => {
             <h2>Upload Image, File or Video</h2>
             <label className="admin-upload-box">
               <input type="file" onChange={handleFileUpload} disabled={vaultBusy} />
-              <span>📎 Click to choose a file, image, or lessthan 5gb video</span>
+              <span>📎 Click to choose any image, file, or video</span>
             </label>
 
             {vaultStatus && <p className="admin-status">{vaultStatus}</p>}
           </section>
 
-          {/* Saved Items List */}
+          {/* Right: 3 Sub-Tabs for Stored Items */}
           <section className="admin-card">
             <div className="card-badge">Stored Items</div>
             <h2>My Vault ({vaultItems.length})</h2>
+
+            <div className="admin-tabs" style={{ marginBottom: '16px' }}>
+              <button
+                type="button"
+                className={`admin-tab-btn ${vaultFilter === 'notes' ? 'active' : ''}`}
+                onClick={() => setVaultFilter('notes')}
+              >
+                📝 Notes ({noteItems.length})
+              </button>
+              <button
+                type="button"
+                className={`admin-tab-btn ${vaultFilter === 'images' ? 'active' : ''}`}
+                onClick={() => setVaultFilter('images')}
+              >
+                🖼️ Images ({imageItems.length})
+              </button>
+              <button
+                type="button"
+                className={`admin-tab-btn ${vaultFilter === 'videos' ? 'active' : ''}`}
+                onClick={() => setVaultFilter('videos')}
+              >
+                🎬 Videos ({videoItems.length})
+              </button>
+            </div>
+
             <div className="vault-items-list">
-              {vaultItems.map((item) => (
+              {displayedVaultItems.map((item) => (
                 <article key={item.id} className="vault-item-card">
                   <div className="vault-item-head">
-                    <strong>{item.item_type === 'note' ? '📝' : '📁'} {item.title}</strong>
+                    <strong>
+                      {item.item_type === 'note' ? '📝' : item.mime_type?.startsWith('video/') ? '🎬' : '🖼️'} {item.title}
+                    </strong>
                     <button
                       type="button"
                       className="vault-del-btn"
@@ -362,7 +412,7 @@ const Admin = () => {
                         Download Image
                       </a>
                     </div>
-                  ) : item.mime_type?.startsWith('video/') ? (
+                  ) : (
                     <div className="vault-file-preview">
                       <video
                         src={item.view_url || item.content}
@@ -373,15 +423,12 @@ const Admin = () => {
                         Download Video
                       </a>
                     </div>
-                  ) : (
-                    <a href={item.view_url || item.content} download={item.title} className="admin-btn outline">
-                      ⬇️ Download {item.title}
-                    </a>
                   )}
                 </article>
               ))}
-              {!vaultItems.length && (
-                <p className="admin-empty">Your private folder is empty. Add a note or upload a file.</p>
+
+              {!displayedVaultItems.length && (
+                <p className="admin-empty">No {vaultFilter} saved yet.</p>
               )}
             </div>
           </section>
